@@ -1,0 +1,14 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+identifier: pano_g1
+name: Pano Logic G1
+type: mcu
+arch: riscv
+toolchain:
+  - zephyr
+  - cross-compile
+ram: 32768
+supported:
+  - gpio
+  - uart

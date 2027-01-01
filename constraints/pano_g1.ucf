@@ -1,0 +1,215 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+#
+# Pin and clock constraints for pano_g1_top on the Pano Logic G1 (XC3S1600E-FG320).
+# Pin numbers are explained in docs/spec/hardware.md.
+
+# Clock
+NET "clk_100_i"         LOC = U10 | IOSTANDARD = LVCMOS33;
+
+# Front panel and debug
+NET "button_i"          LOC = R7  | IOSTANDARD = LVCMOS33;
+NET "led_red_no"        LOC = L3  | IOSTANDARD = LVCMOS33;
+NET "led_green_no"      LOC = H1  | IOSTANDARD = LVCMOS33;
+NET "led_blue_no"       LOC = L1  | IOSTANDARD = LVCMOS33;
+NET "uart_rx_i"         LOC = E2  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "uart_tx_o"         LOC = E1  | IOSTANDARD = LVCMOS33;
+
+# VGA. Projects disagree on which of B6 and C5 is blue bit 2; see docs/spec/hardware.md
+NET "vga_clk_o"         LOC = E10 | IOSTANDARD = LVCMOS18;
+NET "vga_blank_no"      LOC = A8  | IOSTANDARD = LVCMOS18;
+NET "vga_hsync_no"      LOC = C2  | IOSTANDARD = LVCMOS33;
+NET "vga_vsync_no"      LOC = D1  | IOSTANDARD = LVCMOS33;
+NET "vga_r_o[7]"        LOC = D9  | IOSTANDARD = LVCMOS18;
+NET "vga_r_o[6]"        LOC = E9  | IOSTANDARD = LVCMOS18;
+NET "vga_r_o[5]"        LOC = C9  | IOSTANDARD = LVCMOS18;
+NET "vga_r_o[4]"        LOC = F9  | IOSTANDARD = LVCMOS18;
+NET "vga_r_o[3]"        LOC = F8  | IOSTANDARD = LVCMOS18;
+NET "vga_r_o[2]"        LOC = C7  | IOSTANDARD = LVCMOS18;
+NET "vga_r_o[1]"        LOC = E8  | IOSTANDARD = LVCMOS18;
+NET "vga_r_o[0]"        LOC = F7  | IOSTANDARD = LVCMOS18;
+NET "vga_g_o[7]"        LOC = G9  | IOSTANDARD = LVCMOS18;
+NET "vga_g_o[6]"        LOC = D11 | IOSTANDARD = LVCMOS18;
+NET "vga_g_o[5]"        LOC = C4  | IOSTANDARD = LVCMOS18;
+NET "vga_g_o[4]"        LOC = A7  | IOSTANDARD = LVCMOS18;
+NET "vga_g_o[3]"        LOC = A10 | IOSTANDARD = LVCMOS18;
+NET "vga_g_o[2]"        LOC = D10 | IOSTANDARD = LVCMOS18;
+NET "vga_g_o[1]"        LOC = C11 | IOSTANDARD = LVCMOS18;
+NET "vga_g_o[0]"        LOC = B10 | IOSTANDARD = LVCMOS18;
+NET "vga_b_o[7]"        LOC = A4  | IOSTANDARD = LVCMOS18;
+NET "vga_b_o[6]"        LOC = D6  | IOSTANDARD = LVCMOS18;
+NET "vga_b_o[5]"        LOC = C3  | IOSTANDARD = LVCMOS18;
+NET "vga_b_o[4]"        LOC = E6  | IOSTANDARD = LVCMOS18;
+NET "vga_b_o[3]"        LOC = B4  | IOSTANDARD = LVCMOS18;
+NET "vga_b_o[2]"        LOC = B6  | IOSTANDARD = LVCMOS18;
+NET "vga_b_o[1]"        LOC = C5  | IOSTANDARD = LVCMOS18;
+NET "vga_b_o[0]"        LOC = A6  | IOSTANDARD = LVCMOS18;
+
+# USB host controller
+NET "usb_clk_o"         LOC = K6  | IOSTANDARD = LVCMOS33;
+NET "usb_rst_no"        LOC = P11 | IOSTANDARD = LVCMOS33;
+NET "usb_cs_no"         LOC = R12 | IOSTANDARD = LVCMOS33;
+NET "usb_rd_no"         LOC = T12 | IOSTANDARD = LVCMOS33;
+NET "usb_wr_no"         LOC = P12 | IOSTANDARD = LVCMOS33;
+NET "usb_irq_i"         LOC = U14 | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[17]"    LOC = P9  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[16]"    LOC = R11 | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[15]"    LOC = U6  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[14]"    LOC = U13 | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[13]"    LOC = T5  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[12]"    LOC = R5  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[11]"    LOC = P6  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[10]"    LOC = R6  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[9]"     LOC = V5  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[8]"     LOC = V7  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[7]"     LOC = P7  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[6]"     LOC = N7  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[5]"     LOC = N8  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[4]"     LOC = P8  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[3]"     LOC = T8  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[2]"     LOC = R8  | IOSTANDARD = LVCMOS33;
+NET "usb_addr_o[1]"     LOC = N11 | IOSTANDARD = LVCMOS33;
+NET "usb_data_io[15]"   LOC = V13 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[14]"   LOC = R9  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[13]"   LOC = V11 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[12]"   LOC = U4  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[11]"   LOC = M10 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[10]"   LOC = R13 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[9]"    LOC = P13 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[8]"    LOC = R14 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[7]"    LOC = T14 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[6]"    LOC = T16 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[5]"    LOC = M9  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[4]"    LOC = N9  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[3]"    LOC = V12 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[2]"    LOC = T15 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[1]"    LOC = U5  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "usb_data_io[0]"    LOC = V6  | IOSTANDARD = LVCMOS33 | PULLUP;
+
+# USB hub
+NET "hub_clk_o"         LOC = L2  | IOSTANDARD = LVCMOS33;
+NET "hub_rst_no"        LOC = H4  | IOSTANDARD = LVCMOS33;
+NET "hub_scl_io"        LOC = H2  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "hub_sda_io"        LOC = H3  | IOSTANDARD = LVCMOS33 | PULLUP;
+
+# Sound codec
+NET "audio_mclk_o"      LOC = U9  | IOSTANDARD = LVCMOS33;
+NET "audio_bclk_o"      LOC = P10 | IOSTANDARD = LVCMOS33;
+NET "audio_lrc_o"       LOC = N12 | IOSTANDARD = LVCMOS33;
+NET "audio_data_o"      LOC = U15 | IOSTANDARD = LVCMOS33;
+NET "audio_scl_io"      LOC = R10 | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "audio_sda_io"      LOC = T3  | IOSTANDARD = LVCMOS33 | PULLUP;
+
+# Ethernet PHY
+NET "eth_refclk_o"      LOC = J1  | IOSTANDARD = LVCMOS33;
+NET "eth_rst_no"        LOC = K3  | IOSTANDARD = LVCMOS33;
+NET "eth_mdc_o"         LOC = T2  | IOSTANDARD = LVCMOS33;
+NET "eth_mdio_io"       LOC = M5  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "eth_int_ni"        LOC = T1  | IOSTANDARD = LVCMOS33 | PULLUP;
+NET "eth_led_ni"        LOC = K2  | IOSTANDARD = LVCMOS33;
+NET "eth_rxc_i"         LOC = K4  | IOSTANDARD = LVCMOS33;
+NET "eth_rxdv_i"        LOC = R1  | IOSTANDARD = LVCMOS33;
+NET "eth_rxer_i"        LOC = U1  | IOSTANDARD = LVCMOS33;
+NET "eth_rxd_i[3]"      LOC = K7  | IOSTANDARD = LVCMOS33;
+NET "eth_rxd_i[2]"      LOC = M1  | IOSTANDARD = LVCMOS33;
+NET "eth_rxd_i[1]"      LOC = N1  | IOSTANDARD = LVCMOS33;
+NET "eth_rxd_i[0]"      LOC = N2  | IOSTANDARD = LVCMOS33;
+NET "eth_txc_i"         LOC = K5  | IOSTANDARD = LVCMOS33;
+NET "eth_txen_o"        LOC = R3  | IOSTANDARD = LVCMOS33;
+NET "eth_txer_o"        LOC = R2  | IOSTANDARD = LVCMOS33;
+NET "eth_txd_o[3]"      LOC = P3  | IOSTANDARD = LVCMOS33;
+NET "eth_txd_o[2]"      LOC = P2  | IOSTANDARD = LVCMOS33;
+NET "eth_txd_o[1]"      LOC = P1  | IOSTANDARD = LVCMOS33;
+NET "eth_txd_o[0]"      LOC = P4  | IOSTANDARD = LVCMOS33;
+
+# SPI flash (M25P80). Dedicated during configuration, ordinary pins afterwards.
+NET "spi_cs_no"         LOC = U3  | IOSTANDARD = LVCMOS33;
+NET "spi_sck_o"         LOC = U16 | IOSTANDARD = LVCMOS33;
+NET "spi_mosi_o"        LOC = T4  | IOSTANDARD = LVCMOS33;
+NET "spi_miso_i"        LOC = N10 | IOSTANDARD = LVCMOS33 | PULLUP;
+
+# Clocks
+NET "clk_100_i" TNM_NET = "clk_100_i";
+TIMESPEC "TS_clk_100" = PERIOD "clk_100_i" 10 ns HIGH 50%;
+
+# Between the system clock and the network chip's clocks. Data that crosses is held steady for at least two clocks
+# while a synchronizer passes the word that it is ready, so it must arrive within one. Without these lines ISE does
+# not look at the paths at all.
+NET "clk_sys" TNM_NET = "sys_clock";
+TIMESPEC "TS_sys_to_rx" = FROM "sys_clock" TO "eth_rxc_i" 40 ns DATAPATHONLY;
+TIMESPEC "TS_rx_to_sys" = FROM "eth_rxc_i" TO "sys_clock" 40 ns DATAPATHONLY;
+TIMESPEC "TS_sys_to_tx" = FROM "sys_clock" TO "eth_txc_i" 40 ns DATAPATHONLY;
+TIMESPEC "TS_tx_to_sys" = FROM "eth_txc_i" TO "sys_clock" 40 ns DATAPATHONLY;
+
+# The MII clocks use ordinary pins.
+NET "eth_rxc_i" TNM_NET = "eth_rxc_i";
+TIMESPEC "TS_eth_rxc" = PERIOD "eth_rxc_i" 40 ns HIGH 50%;
+NET "eth_txc_i" TNM_NET = "eth_txc_i";
+TIMESPEC "TS_eth_txc" = PERIOD "eth_txc_i" 40 ns HIGH 50%;
+NET "eth_rxc_i" CLOCK_DEDICATED_ROUTE = FALSE;
+NET "eth_txc_i" CLOCK_DEDICATED_ROUTE = FALSE;
+
+# SDRAM (MT46H8M32LF), 1.8 V. Its chip select is tied low on the board.
+NET "sdram_a_o[0]"       LOC = F11 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[1]"       LOC = D13 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[2]"       LOC = E13 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[3]"       LOC = E11 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[4]"       LOC = B16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[5]"       LOC = A16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[6]"       LOC = A12 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[7]"       LOC = A11 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[8]"       LOC = D14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[9]"       LOC = A14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[10]"      LOC = B14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_a_o[11]"      LOC = A13 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_ck_p_o"       LOC = J17 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_ck_n_o"       LOC = J16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_cke_o"        LOC = E15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_we_no"        LOC = P16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_cas_no"       LOC = M14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_ras_no"       LOC = H14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dm_o[0]"      LOC = K12 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dm_o[1]"      LOC = K13 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dm_o[2]"      LOC = J14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dm_o[3]"      LOC = H15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_ba_o[0]"      LOC = F12 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_ba_o[1]"      LOC = E12 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[31]"    LOC = C18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[30]"    LOC = C17 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[29]"    LOC = D17 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[28]"    LOC = D16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[27]"    LOC = F15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[26]"    LOC = F14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[25]"    LOC = F18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[24]"    LOC = F17 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[23]"    LOC = G14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[22]"    LOC = G13 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[21]"    LOC = G15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[20]"    LOC = G16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[19]"    LOC = H16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[18]"    LOC = H17 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[17]"    LOC = J12 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[16]"    LOC = J13 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[15]"    LOC = K15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[14]"    LOC = K14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[13]"    LOC = L16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[12]"    LOC = L15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[11]"    LOC = N18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[10]"    LOC = M18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[9]"     LOC = M15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[8]"     LOC = M16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[7]"     LOC = P17 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[6]"     LOC = P18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[5]"     LOC = N15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[4]"     LOC = N14 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[3]"     LOC = R18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[2]"     LOC = T18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[1]"     LOC = U18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dq_io[0]"     LOC = T17 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dqs_io[3]"    LOC = E16 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dqs_io[2]"    LOC = J15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dqs_io[1]"    LOC = L18 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+NET "sdram_dqs_io[0]"    LOC = R15 | IOSTANDARD = LVCMOS18 | SLEW = FAST;
+# Read data is sampled 20 ns after it leaves the memory. This leaves out the extra input delay that ISE
+# would add to avoid a hold time, which would use up part of that.
+NET "sdram_dq_io[*]" IFD_DELAY_VALUE = 0;

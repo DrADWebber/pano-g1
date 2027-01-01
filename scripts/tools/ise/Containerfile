@@ -1,0 +1,17 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+#
+# An older Linux with the libraries that Xilinx ISE 14.7 needs. ISE itself is not in the image: ise.sh
+# mounts it from the home folder.
+
+FROM docker.io/library/ubuntu:20.04
+
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    libfontconfig1 libfreetype6 libglib2.0-0 libice6 libncurses5 libsm6 libstdc++6 libx11-6 libxcursor1 libxext6 \
+    libxft2 libxi6 libxmu6 libxrandr2 libxrender1 libxtst6 \
+    fonts-dejavu-core locales make tcsh xz-utils \
+  && locale-gen en_US.UTF-8 \
+  && rm -rf /var/lib/apt/lists/* \
+  && ln -sf bash /bin/sh
+
+ENV LANG=en_US.UTF-8

@@ -1,0 +1,11 @@
+/* Copyright (c) 2026 A D Webber */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* The rest of the 32 MB belongs to the machine. */
+&sdram0 {
+	reg = <0x80000000 DT_SIZE_M(28)>;
+};
+
+&machine0 {
+	status = "okay";
+};

@@ -1,0 +1,21 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+if SOC_PANO_G1_SOC
+
+config SYS_CLOCK_HW_CYCLES_PER_SEC
+	default $(dt_node_int_prop_int,/cpus/cpu@0,clock-frequency)
+
+# Standard RISC-V causes only: 7 is the timer and 11 is the external line.
+config NUM_IRQS
+	default 12
+
+# The SPI registers are 32 bits apart.
+config SPI_OC_SIMPLE_BUS_WIDTH
+	default 32
+
+# The UART, the Ethernet MAC and the USB host controller use the same line.
+config SHARED_INTERRUPTS
+	default y if ETH_PANO_G1 || UHC_ISP1760
+
+endif # SOC_PANO_G1_SOC

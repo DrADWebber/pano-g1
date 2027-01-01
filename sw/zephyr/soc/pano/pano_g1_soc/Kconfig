@@ -1,0 +1,9 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_PANO_G1_SOC
+	select RISCV
+	select RISCV_PRIVILEGED
+	select RISCV_SOC_HAS_GP_RELATIVE_ADDRESSING
+	select ATOMIC_OPERATIONS_C
+	select INCLUDE_RESET_VECTOR

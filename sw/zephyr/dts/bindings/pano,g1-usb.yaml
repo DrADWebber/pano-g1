@@ -1,0 +1,15 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  USB host controller of the Pano G1: an ISP1760 behind rtl/soc/apb_usb.sv, with a USB2513 hub
+
+compatible: "pano,g1-usb"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+  interrupts:
+    required: true

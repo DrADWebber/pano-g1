@@ -1,0 +1,153 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+config AUDIO_PANO_G1
+	bool "Sound output of the Pano G1"
+	depends on DT_HAS_PANO_G1_AUDIO_ENABLED
+	select I2C
+	select I2C_BITBANG
+
+config DMA_PANO_G1
+	bool "Copy engine of the Pano G1"
+	depends on DT_HAS_PANO_G1_DMA_ENABLED
+
+config MACHINE_PANO_G1
+	bool "Emulated machine in the Pano G1's FPGA"
+	default y
+	depends on DT_HAS_PANO_G1_MACHINE_ENABLED
+
+config PANO_TERMINAL
+	bool "Show the console and the log on the monitor"
+	depends on DISPLAY_PANO_G1
+	depends on DT_HAS_PANO_G1_DMA_ENABLED
+	select DMA_PANO_G1
+	select CHARACTER_FRAMEBUFFER
+	select CHARACTER_FRAMEBUFFER_USE_DEFAULT_FONTS
+	select LOG_OUTPUT if LOG
+
+if PANO_TERMINAL
+
+config PANO_TERMINAL_BUFFER_SIZE
+	int "Text that can wait to be drawn, in bytes"
+	default 16384
+	help
+	  When this is full, more text is lost on the monitor, but not on the UART.
+
+config PANO_TERMINAL_PRIORITY
+	int "Priority of the thread that draws"
+	default 0
+
+config PANO_TERMINAL_PAUSE_MS
+	int "Rest after each update of the screen, in ms"
+	default 30
+	help
+	  A completely new screen takes about 10 ms to draw.
+
+endif
+
+config DISPLAY_PANO_G1
+	bool "Display output of the Pano G1"
+	default y
+	depends on DISPLAY
+	depends on DT_HAS_PANO_G1_DISPLAY_ENABLED
+
+config MDIO_PANO_G1
+	bool "Management interface of the Pano G1's Ethernet MAC"
+	default y
+	depends on MDIO
+	depends on DT_HAS_PANO_G1_MDIO_ENABLED
+
+config ETH_PANO_G1
+	bool "Ethernet MAC of the Pano G1"
+	default y
+	depends on ETH_DRIVER
+	depends on DT_HAS_PANO_G1_ETH_ENABLED
+
+if ETH_PANO_G1
+
+config ETH_PANO_G1_RX_STACK_SIZE
+	int "Stack size of the thread that receives frames"
+	default 1024
+
+config ETH_PANO_G1_RX_PRIORITY
+	int "Cooperative priority of the thread that receives frames"
+	default 2
+	help
+	  The MAC holds only two frames, so this thread should not wait for much else.
+
+config ETH_PANO_G1_ENGINE
+	bool "Let the copy engine move frames and calculate checksums"
+	default y
+	select NET_CHECKSUM_OFFLOAD_SUPPORTED
+	select DMA_PANO_G1
+
+endif
+
+config UHC_ISP1760
+	bool "USB host controller of the Pano G1"
+	default y
+	depends on UHC_DRIVER
+	depends on DT_HAS_PANO_G1_USB_ENABLED
+	select I2C
+	select I2C_BITBANG
+
+if UHC_ISP1760
+
+config UHC_ISP1760_STACK_SIZE
+	int "Stack size of the thread that serves the USB host controller"
+	default 1536
+
+config UHC_ISP1760_PRIORITY
+	int "Cooperative priority of that thread"
+	default 4
+
+# Two hubs are always there: one in the USB host controller, and the one with the sockets.
+config USBH_USB_DEVICE_MAX
+	default 8
+
+config USBH_USB_DEVICE_HEAP
+	default 4096
+
+config UHC_BUF_POOL_SIZE
+	default 4096
+
+config USBH_STACK_SIZE
+	default 2048
+
+endif
+
+config USBH_STORAGE_PANO
+	bool "USB memory sticks, as the disk \"USB\""
+	default y
+	depends on USB_HOST_STACK && DISK_ACCESS
+	help
+	  The first memory stick is the disk "USB". Without one, the disk's status is "no media".
+
+# Mounting a memory stick must never erase it.
+if USBH_STORAGE_PANO
+
+config FS_FATFS_MOUNT_MKFS
+	default n
+
+config FS_FATFS_CUSTOM_MOUNT_POINT_COUNT
+	default 1
+
+config FS_FATFS_CUSTOM_MOUNT_POINTS
+	default "USB"
+
+endif
+
+config USBH_INPUT_PANO
+	bool "USB keyboards and gamepads"
+	default y
+	depends on USB_HOST_STACK && UHC_ISP1760
+	help
+	  The interface is in pano/input.h.
+
+config USBH_INPUT_PANO_COUNT
+	int "Interfaces of keyboards and gamepads at the same time"
+	default 4
+	range 1 8
+	depends on USBH_INPUT_PANO
+	help
+	  Each takes one of the transfers in UHC_XFER_COUNT.

@@ -1,0 +1,27 @@
+// Copyright (c) 2026 A D Webber
+// SPDX-License-Identifier: Apache-2.0
+//
+// What verification/machine/lynx_main.cpp looks at inside the Lynx. Making everything public would make the simulation
+// several times slower.
+
+`verilator_config
+public_flat_rd -module "cpu_65xx" -var "state_q"
+public_flat_rd -module "cpu_65xx" -var "pc_q"
+public_flat_rd -module "cpu_65xx" -var "a_q"
+public_flat_rd -module "cpu_65xx" -var "x_q"
+public_flat_rd -module "cpu_65xx" -var "y_q"
+public_flat_rd -module "cpu_65xx" -var "s_q"
+public_flat_rd -module "cpu_65xx" -var "n_q"
+public_flat_rd -module "cpu_65xx" -var "v_q"
+public_flat_rd -module "cpu_65xx" -var "d_q"
+public_flat_rd -module "cpu_65xx" -var "i_q"
+public_flat_rd -module "cpu_65xx" -var "z_q"
+public_flat_rd -module "cpu_65xx" -var "c_q"
+public_flat_rd -module "lynx_core" -var "state_q"
+public_flat_rd -module "lynx_core" -var "mikey_busy"
+public_flat_rd -module "lynx_core" -var "pix_*"
+public_flat_rd -module "lynx_mikey" -var "state_q"
+public_flat_rd -module "lynx_mikey" -var "status_q"
+public_flat_rd -module "lynx_mikey" -var "now_q"
+public_flat_rd -module "lynx_suzy" -var "state_q"
+public_flat_rw -module "sdram_model" -var "mem"

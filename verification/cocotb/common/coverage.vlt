@@ -1,0 +1,12 @@
+// Copyright (c) 2026 A D Webber
+// SPDX-License-Identifier: Apache-2.0
+
+`verilator_config
+
+// Coverage exclusions only. Lint waivers are in verification/lint.
+
+// Hazard3 is vendored and has its own verification.
+coverage_off -file "*/vendor/hazard3/*"
+
+// The checkers and testbenches are not design code. Their cover properties still count.
+coverage_off -file "*/verification/tb/*"

@@ -1,0 +1,393 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+#
+# What the block tests cannot cover, and why. The goal for everything else is 100%. See "Code coverage" in
+# docs/vplan/README.md.
+#
+# Only waive what cannot happen. Anything that can happen needs a test. "make coverage" fails if a waiver matches
+# nothing, or if something that is waived gets covered after all.
+#
+#   kind = "toggle"      signals, and perhaps their bits and one edge ("0->1" or "1->0")
+#   any other kind       source, the whole text of the line, and perhaps what, as the report prints it
+
+# Buses
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_cache", "ahb_demux", "ahb_ram", "ahb_rom", "ahb_to_apb", "ahb_lite_props"]
+signals = ["req_i.trans", "dev_req_o[0].trans", "dev_req_o[1].trans", "dev_req_o[2].trans"]
+bits = "0"
+reason = "The design has no bursts, so transfers are only IDLE (0) or NONSEQ (2)."
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_cache", "ahb_demux", "ahb_ram", "ahb_rom", "ahb_to_apb", "ahb_lite_props"]
+signals = ["req_i.size", "dev_req_o[0].size", "dev_req_o[1].size", "dev_req_o[2].size"]
+bits = "2"
+reason = "The bus has 32 bits, so the largest size is 2. An assertion checks that in every simulation."
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_cache"]
+signals = ["size_q"]
+bits = "2"
+reason = "As above"
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_audio", "apb_disp", "apb_dma", "apb_eth", "apb_gpio", "apb_spi", "apb_timer", "apb_uart", "apb_wdt"]
+signals = ["apb_o.pready", "rxbuf_o.pready", "txbuf_o.pready"]
+edge = "1->0"
+reason = "These blocks have no wait states, so the signal is tied to 1."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_audio", "apb_disp", "apb_dma", "apb_eth", "apb_gpio", "apb_spi", "apb_timer", "apb_uart", "apb_usb",
+         "apb_wdt"]
+signals = ["apb_o.pslverr"]
+reason = "The registers of these blocks never answer with an error, so the signal is tied to 0."
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_cache"]
+signals = ["rsp_o.resp"]
+reason = "The SDRAM cannot fail, so the signal is tied to 0."
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_to_apb", "apb_props"]
+signals = ["apb_o.paddr", "req_i.paddr"]
+bits = "1:0"
+reason = "The bridge gives word addresses, and the byte lanes say which bytes are meant."
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_to_apb", "apb_props"]
+signals = ["apb_o.paddr", "addr_q", "req_i.paddr"]
+bits = "31, 29:16"
+reason = """The bus only selects the bridge for addresses 0x4000xxxx. Bit 30 rises with the first access, and falls
+at a reset."""
+
+[[waiver]]
+kind = "line"
+files = ["ahb_to_apb"]
+source = "default:                     state_d = StIdle;"
+reason = "All states have their own case. This one is for values that the register cannot get."
+
+[[waiver]]
+kind = "line"
+files = ["pano_soc_pkg"]
+source = "3'd0:    return 4'b0001 << offset;"
+reason = """Verilator counts the function size_to_strb, but not the cases in it. cocotb-fabric and cocotb-sdram check
+every size."""
+
+[[waiver]]
+kind = "line"
+files = ["pano_soc_pkg"]
+source = "3'd1:    return 4'b0011 << {offset[1], 1'b0};"
+reason = "As above"
+
+[[waiver]]
+kind = "line"
+files = ["pano_soc_pkg"]
+source = "default: return 4'b1111;"
+reason = "As above"
+
+# Register bits that do not exist and read as 0
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_audio"]
+signals = ["apb_o.prdata"]
+bits = "31:17, 15:10"
+reason = "No register has these bits."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_disp"]
+signals = ["apb_o.prdata"]
+bits = "6:4"
+reason = "No register has these bits."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_gpio"]
+signals = ["apb_o.prdata"]
+bits = "31:3"
+reason = "No register has these bits: there are 3 outputs and 1 input."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_spi", "apb_uart"]
+signals = ["apb_o.prdata"]
+bits = "31:8"
+reason = "The registers have 8 bits."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_eth"]
+signals = ["txbuf_o.prdata"]
+reason = "The transmit buffer is write only, so the signal is tied to 0."
+
+# Control lines of the codec and the hub
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_audio", "apb_usb"]
+signals = ["scl_o.o", "sda_o.o"]
+reason = "Open drain: the design only ever pulls these lines low, so the value is tied to 0, and the enable changes."
+
+# Cache
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_cache"]
+signals = ["mem_req_o.len"]
+bits = "2:1"
+reason = "The cache reads 2 blocks of 16 bytes and writes 1, so the length is 1 or 0."
+
+[[waiver]]
+kind = "expr"
+files = ["ahb_cache"]
+source = "assign ask = valid_q[ask_ptr_q] & ~asked_q[ask_ptr_q];"
+what = "(asked_q[ask_ptr_q+:1]==1) => 0"
+reason = """The controller would have to accept all 4 writes in the queue before it takes the data of the first. It
+takes that two clocks after the command, and accepts the next request with the last command of the one
+before."""
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_cache"]
+signals = ["tag_wdata", "tag_rdata", "gen_snoop.copy_rdata"]
+bits = "31:16"
+reason = "The RAM is wider than a tag, which has 16 bits in the small caches of these tests and 13 in the design."
+
+# SDRAM
+
+[[waiver]]
+kind = "toggle"
+files = ["sdram_ctrl", "sdram_props"]
+signals = ["sdram_o.cke", "sdram_i.cke"]
+edge = "1->0"
+reason = "The design does not use the memory's power-down, so the clock enable stays 1."
+
+[[waiver]]
+kind = "branch"
+files = ["sdram_ctrl"]
+source = "if (!wait_act_q) begin"
+what = "else"
+reason = """The wait is the clock after a refresh. No request is under way then, because the controller takes none
+while a refresh is due, and a refresh starts only without one. The next refresh is hundreds of clocks
+away. The check stays as a safeguard."""
+
+[[waiver]]
+kind = "branch"
+files = ["sdram_ctrl"]
+source = "end else if (!wait_act_q) begin"
+what = "else"
+reason = "As above"
+
+[[waiver]]
+kind = "expr"
+files = ["sdram_ctrl"]
+source = "if (!wait_act_q) begin"
+what = "(wait_act_q==1) => 0"
+reason = "As above"
+
+[[waiver]]
+kind = "expr"
+files = ["sdram_ctrl"]
+source = "end else if (!wait_act_q) begin"
+what = "(wait_act_q==1) => 0"
+reason = "As above"
+
+# Copy engine
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["s_blocks", "d_blocks"]
+bits = "20:7"
+reason = "A piece has at most 1024 bytes, which lie in at most 65 blocks of 16 bytes."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["blocks_q"]
+bits = "8:7"
+reason = "As above: at most 65 blocks"
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["beats_q", "wbeats_q"]
+bits = "8"
+reason = "As above: at most 130 beats of 8 bytes"
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["words_q"]
+bits = "8"
+reason = "As above: at most 129 beats, without those before the first byte"
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["eth_left_q"]
+bits = "9"
+reason = "As above: at most 260 words of 4 bytes"
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["burst"]
+bits = "3:2"
+reason = "A burst has at most MaxBlocks = 2 blocks."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["mem_req_o.len"]
+bits = "2:1"
+reason = "As above: the length is 0 or 1"
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["snoops_q"]
+bits = "2:1"
+reason = "As above: a burst changes at most one line of 32 bytes"
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_dma"]
+signals = ["mem_req_o.addr"]
+bits = "3"
+reason = "Its bursts start at blocks of 16 bytes."
+
+[[waiver]]
+kind = "line"
+files = ["apb_dma"]
+source = "default: state_q <= StIdle;"
+reason = "All eight values of the state have their own case."
+
+# Display
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_disp"]
+signals = ["mem_req_o.write", "mem_req_o.wdata", "mem_req_o.wstrb"]
+reason = "The display only reads."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_disp"]
+signals = ["mem_req_o.len"]
+bits = "1:0"
+edge = "1->0"
+reason = "All its bursts have 4 blocks, so the length is always 3."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_disp"]
+signals = ["mem_req_o.len"]
+bits = "2"
+reason = "As above"
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_disp"]
+signals = ["mem_req_o.addr", "block_q"]
+bits = "5:3"
+reason = "Its bursts have 64 bytes, and start at a multiple of that."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_disp"]
+signals = ["line_q"]
+bits = "6:4"
+reason = "Lines start at a multiple of 128 bytes: the picture does, and they are 640 or 1024 bytes apart."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_disp"]
+signals = ["mem_rsp_i.wready"]
+reason = "The display only reads."
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_disp"]
+signals = ["asked_q"]
+bits = "2:0"
+reason = "It counts beats, and a burst has 8 of them."
+
+[[waiver]]
+kind = "line"
+files = ["apb_disp"]
+source = "default: ;"
+reason = "The four values of the two address bits have their own cases."
+
+# Sound
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_audio"]
+signals = ["shift_q"]
+bits = "15:0"
+reason = "A sample goes into the upper half, and zeros follow it."
+
+# Ethernet
+
+[[waiver]]
+kind = "toggle"
+files = ["eth_tx"]
+signals = ["len_nibbles", "data_nibbles"]
+bits = "0"
+reason = "Frames have whole bytes, so the number of half bytes is even."
+
+# UART
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_uart"]
+signals = ["baud_cnt_q", "baud_cnt_d"]
+bits = "16"
+reason = """The counter starts with at most the divisor, which has 16 bits. Bit 16 only keeps the sum for it from
+overflowing."""
+
+[[waiver]]
+kind = "toggle"
+files = ["apb_uart"]
+signals = ["trigger_level"]
+bits = "4"
+reason = "The levels are 1, 4, 8 and 14."
+
+[[waiver]]
+kind = "toggle"
+files = ["uart_tx"]
+signals = ["frame"]
+bits = "0"
+reason = "This is the start bit, which is always 0."
+
+[[waiver]]
+kind = "line"
+files = ["uart_rx"]
+source = "default: state_d = StIdle;"
+reason = "All states have their own case. This one is for values that the register cannot get."
+
+# Protocol checkers
+
+[[waiver]]
+kind = "toggle"
+files = ["ahb_lite_props", "apb_props", "eth_rx_props", "eth_tx_props", "fifo_props", "sdram_props"]
+signals = ["armed"]
+edge = "1->0"
+reason = "The checkers arm themselves at the first reset, and stay armed."
+
+[[waiver]]
+kind = "branch"
+files = ["ahb_lite_props"]
+source = "end else if (wait_cnt_q != '1) begin"
+what = "else"
+reason = "The counter only reaches its end if the bus hangs, and an assertion stops the test long before that."

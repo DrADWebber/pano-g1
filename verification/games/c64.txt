@@ -1,0 +1,43 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+# An archive with two cartridges, of which one is damaged. sim_main.cpp describes the commands.
+wait machine: Commodore 64
+wait c64, 1 entries
+ms 30
+keys 28
+ms 30
+keys
+ms 30
+wait More.tar.gz, 2 entries
+ms 30
+keys 28
+ms 30
+keys
+ms 30
+wait cannot be used
+ms 30
+keys 51
+ms 30
+keys
+ms 30
+keys 28
+ms 30
+keys
+ms 30
+wait start: 
+ms 200
+keys 45
+ms 30
+keys
+ms 30
+wait menu
+wait entries
+ms 30
+keys 29
+ms 30
+keys
+ms 30
+wait play on
+ms 30
+keys 5F 2C
+ms 130

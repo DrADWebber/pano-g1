@@ -1,0 +1,183 @@
+// Copyright (c) 2026 A D Webber
+// SPDX-License-Identifier: Apache-2.0
+
+/*
+ * Must match the address map in rtl/soc/pano_soc_pkg.sv.
+ */
+
+#include <skeleton.dtsi>
+#include <mem.h>
+#include <freq.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <0>;
+			clock-frequency = <DT_FREQ_M(25)>;
+			riscv,isa-base = "rv32i";
+			riscv,isa-extensions = "i", "m", "c", "zicsr", "zifencei";
+
+			hlic: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				#address-cells = <0>;
+				#interrupt-cells = <1>;
+				interrupt-controller;
+			};
+		};
+	};
+
+	clk25: clock-25mhz {
+		compatible = "fixed-clock";
+		clock-frequency = <DT_FREQ_M(25)>;
+		#clock-cells = <0>;
+	};
+
+	soc {
+		compatible = "simple-bus";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		interrupt-parent = <&hlic>;
+		ranges;
+
+		ram0: memory@0 {
+			compatible = "mmio-sram";
+			reg = <0x0 DT_SIZE_K(16)>;
+		};
+
+		sdram0: memory@80000000 {
+			device_type = "memory";
+			compatible = "mmio-sram";
+			reg = <0x80000000 DT_SIZE_M(32)>;
+		};
+
+		uart0: serial@40000000 {
+			compatible = "ns16550";
+			reg = <0x40000000 0x1000>;
+			reg-shift = <2>;
+			clock-frequency = <DT_FREQ_M(25)>;
+			dlf-auto;
+			interrupts = <11>;
+			status = "disabled";
+		};
+
+		mtimer: timer@40001000 {
+			compatible = "riscv,machine-timer";
+			reg = <0x40001000 0x8 0x40001008 0x8>;
+			reg-names = "mtime", "mtimecmp";
+			interrupts-extended = <&hlic 7>;
+		};
+
+		gpio0: gpio@40002000 {
+			compatible = "xlnx,xps-gpio-1.00.a";
+			reg = <0x40002000 0x1000>;
+			xlnx,all-outputs = <1>;
+			xlnx,gpio-width = <3>;
+			xlnx,is-dual = <1>;
+			xlnx,all-inputs-2 = <1>;
+			xlnx,gpio2-width = <1>;
+			gpio-controller;
+			#gpio-cells = <2>;
+
+			gpio1: gpio2 {
+				compatible = "xlnx,xps-gpio-1.00.a-gpio2";
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+		};
+
+		spi0: spi@40003000 {
+			compatible = "opencores,spi-simple";
+			reg = <0x40003000 0x1000>;
+			reg-names = "control";
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* 0x00000 bitstream, 0xC0000 program, 0xF0000 identity: see the specification. */
+			flash0: flash@0 {
+				compatible = "jedec,spi-nor";
+				reg = <0>;
+				spi-max-frequency = <DT_FREQ_M(20)>;
+				size = <DT_SIZE_M(8)>;		/* in bits */
+				jedec-id = [20 20 14];
+				has-dpd;
+				t-enter-dpd = <3000>;
+				t-exit-dpd = <30000>;
+			};
+		};
+
+		eth0: ethernet@40005000 {
+			compatible = "pano,g1-eth";
+			reg = <0x40005000 0x1c>, <0x40006000 0x1000>, <0x40007000 0x1000>;
+			reg-names = "control", "rx", "tx";
+			copy-engine = <&dma0>;
+			interrupts = <11>;		/* shared with the UART */
+			phy-handle = <&phy0>;
+			phy-connection-type = "mii";
+		};
+
+		dma0: dma@40008000 {
+			compatible = "pano,g1-dma";
+			reg = <0x40008000 0x20>;
+		};
+
+		display0: display@40009000 {
+			compatible = "pano,g1-display";
+			reg = <0x40009000 0x1000>;
+			width = <640>;
+			height = <480>;
+			interrupts = <11>;		/* shared */
+			status = "disabled";
+		};
+
+		usb0: usb@4000c000 {
+			compatible = "pano,g1-usb";
+			reg = <0x4000c000 0x1000>;
+			interrupts = <11>;		/* shared */
+		};
+
+		audio0: audio@4000b000 {
+			compatible = "pano,g1-audio";
+			reg = <0x4000b000 0x1000>;
+		};
+
+		/* Only in designs with an emulated machine */
+		machine0: machine@4000a000 {
+			compatible = "pano,g1-machine";
+			reg = <0x4000a000 0x1000>;
+			memory-address = <0x81c00000>;
+			picture-address = <0x81e00000>;
+			status = "disabled";
+		};
+
+		mdio0: mdio@4000501c {
+			compatible = "pano,g1-mdio";
+			reg = <0x4000501c 0x4>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			phy0: ethernet-phy@1 {
+				compatible = "ethernet-phy";
+				reg = <1>;
+				no-reset;
+				default-speeds = "10BASE Full-Duplex", "100BASE Full-Duplex";
+			};
+		};
+
+		wdt0: watchdog@40004000 {
+			compatible = "xlnx,xps-timebase-wdt-1.00.a";
+			reg = <0x40004000 0x1000>;
+			clocks = <&clk25>;
+			xlnx,wdt-interval = <31>;
+			xlnx,wdt-enable-once = <0>;
+		};
+	};
+};

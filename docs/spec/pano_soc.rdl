@@ -1,0 +1,331 @@
+// Copyright (c) 2026 A D Webber
+// SPDX-License-Identifier: Apache-2.0
+//
+// Register map of the CPU subsystem. This is the master copy. "make registers" writes
+// docs/spec/registers.md from it, and the block tests compare the hardware with it.
+//
+// A field with a reset value is checked after reset. "sw = rw" fields must read back what was written.
+// Registers marked probe = false have side effects, so the generic check does not write to them.
+
+property probe { type = boolean; component = reg; default = true; };
+
+addrmap uart {
+  name = "UART";
+  desc = "16550 compatible, with registers 4 bytes apart and 16-byte FIFOs. With LCR.DLAB set, offsets 0x00 and 0x04 are the low and high byte of the divisor instead.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Receive buffer";  probe = false; field { sw = r; hw = w; desc = "Next received byte. Reading removes it. 0 if there is none."; } DATA[7:0]; } RBR @0x00;
+  reg { name = "Transmit holding"; probe = false; field { sw = w; desc = "Byte to send. Ignored if the FIFO is full."; } DATA[7:0]; } THR @0x00;
+  reg { name = "Interrupt enable";
+    field { desc = "1 enables the received data and timeout interrupts"; } ERBFI[0:0] = 0;
+    field { desc = "1 enables the transmitter empty interrupt"; } ETBEI[1:1] = 0;
+    field { desc = "1 enables the line status interrupt"; } ELSI[2:2] = 0;
+    field { desc = "Stored only; there are no modem pins"; } EDSSI[3:3] = 0;
+  } IER @0x04;
+  reg { name = "Interrupt identification"; probe = false;
+    field { sw = r; hw = w; desc = "1: none, 6: line status, 4: received data, 12: timeout, 2: transmitter empty. Reading it clears the transmitter empty interrupt if that is the one shown."; } ID[3:0] = 1;
+    field { sw = r; hw = w; desc = "3 if the FIFOs are on, otherwise 0"; } FIFO[7:6] = 0;
+  } IIR @0x08;
+  reg { name = "FIFO control"; probe = false;
+    field { sw = w; desc = "1 turns the FIFOs on. A change empties both."; } ENABLE[0:0];
+    field { sw = w; singlepulse; desc = "1 empties the receive FIFO"; } RXCLEAR[1:1] = 0;
+    field { sw = w; singlepulse; desc = "1 empties the transmit FIFO"; } TXCLEAR[2:2] = 0;
+    field { sw = w; desc = "Bytes that raise the received data interrupt: 1, 4, 8 or 14"; } TRIGGER[7:6];
+  } FCR @0x08;
+  reg { name = "Line control";
+    field { desc = "Data bits, less 5"; } BITS[1:0] = 0;
+    field { desc = "1: two stop bits"; } STOP[2:2] = 0;
+    field { desc = "1 adds a parity bit"; } PEN[3:3] = 0;
+    field { desc = "1: even parity, 0: odd"; } EVEN[4:4] = 0;
+    field { desc = "1: the parity bit is fixed, at the opposite of EVEN"; } STICK[5:5] = 0;
+    field { desc = "1 holds the output low"; } BRK[6:6] = 0;
+    field { desc = "1 selects the divisor registers"; } DLAB[7:7] = 0;
+  } LCR @0x0C;
+  reg { name = "Modem control";
+    field { desc = "Stored only"; } OUTPUTS[3:0] = 0;
+    field { desc = "1 connects the transmitter to the receiver, and OUTPUTS to MSR"; } LOOP[4:4] = 0;
+  } MCR @0x10;
+  reg { name = "Line status"; probe = false;
+    field { sw = r; hw = w; desc = "1: a received byte is waiting"; } DR[0:0] = 0;
+    field { sw = r; hw = w; desc = "1: a byte was lost because the FIFO was full. Reading clears it."; } OE[1:1] = 0;
+    field { sw = r; hw = w; desc = "1: parity error in the next byte. Reading clears it."; } PE[2:2] = 0;
+    field { sw = r; hw = w; desc = "1: missing stop bit in the next byte. Reading clears it."; } FE[3:3] = 0;
+    field { sw = r; hw = w; desc = "1: the next byte is a break. Reading clears it."; } BI[4:4] = 0;
+    field { sw = r; hw = w; desc = "1: the transmit FIFO is empty"; } THRE[5:5] = 1;
+    field { sw = r; hw = w; desc = "1: everything has been sent"; } TEMT[6:6] = 1;
+    field { sw = r; hw = w; desc = "1: some byte in the FIFO has an error that has not been read"; } FIFOERR[7:7] = 0;
+  } LSR @0x14;
+  reg { name = "Modem status"; field { sw = r; hw = w; desc = "Reads as ready, because there are no modem pins"; } LINES[7:0] = 0xB0; } MSR @0x18;
+  reg { name = "Scratch"; field { desc = "Not used by the hardware"; } DATA[7:0] = 0; } SCR @0x1C;
+  reg { name = "Divisor fraction"; field { desc = "In 64ths. baud = 25 MHz / (16 * (divisor + DLF / 64))"; } FRAC[5:0] = 0; } DLF @0xC0;
+};
+
+addrmap timer {
+  name = "Timer";
+  desc = "The standard RISC-V machine timer. It counts every clock, at 25 MHz. The interrupt is high while mtime >= mtimecmp.";
+  default regwidth = 32;
+  default sw = rw;
+
+  reg { name = "Time, low half";  probe = false; field { hw = rw; } VALUE[31:0]; } MTIME @0x0;
+  reg { name = "Time, high half"; probe = false; field { hw = rw; } VALUE[31:0] = 0; } MTIMEH @0x4;
+  reg { name = "Compare, low half";  field { hw = r; } VALUE[31:0] = 0xFFFFFFFF; } MTIMECMP @0x8;
+  reg { name = "Compare, high half"; field { hw = r; } VALUE[31:0] = 0xFFFFFFFF; } MTIMECMPH @0xC;
+};
+
+addrmap gpio {
+  name = "GPIO";
+  desc = "A subset of the Xilinx AXI GPIO. Directions are fixed.";
+  default regwidth = 32;
+
+  reg { name = "Outputs";
+    field { sw = rw; hw = r; desc = "1 lights the red LED"; } RED[0:0] = 0;
+    field { sw = rw; hw = r; desc = "1 lights the green LED"; } GREEN[1:1] = 0;
+    field { sw = rw; hw = r; desc = "1 lights the blue LED"; } BLUE[2:2] = 0;
+  } DATA @0x0;
+  reg { name = "Inputs"; field { sw = r; hw = w; desc = "1 while the front button is pressed"; } BUTTON[0:0]; } DATA2 @0x8;
+};
+
+addrmap spi {
+  name = "SPI controller";
+  desc = "OpenCores Simple SPI layout, with registers 4 bytes apart and 4-byte FIFOs. No interrupt.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Control";
+    field { desc = "Clock divider, low part"; } SPR[1:0] = 0;
+    field { desc = "Clock phase: 0 samples on the first edge, 1 on the second"; } CPHA[2:2] = 0;
+    field { desc = "Level of the idle clock"; } CPOL[3:3] = 0;
+    field { sw = r; hw = na; desc = "Always 1: controller"; } MSTR[4:4] = 1;
+    field { desc = "1 turns the controller on. 0 stops it and empties the FIFOs."; } SPE[6:6] = 0;
+  } SPCR @0x00;
+  reg { name = "Status"; probe = false;
+    field { sw = r; hw = w; desc = "1: read FIFO empty"; } RFEMPTY[0:0] = 1;
+    field { sw = r; hw = w; desc = "1: read FIFO full"; } RFFULL[1:1] = 0;
+    field { sw = r; hw = w; desc = "1: write FIFO empty"; } WFEMPTY[2:2] = 1;
+    field { sw = r; hw = w; desc = "1: write FIFO full"; } WFFULL[3:3] = 0;
+    field { hw = rw; onwrite = woclr; desc = "1: a write to SPDR was lost because the FIFO was full"; } WCOL[6:6] = 0;
+    field { hw = rw; onwrite = woclr; desc = "1: a byte has been transferred"; } SPIF[7:7] = 0;
+  } SPSR @0x04;
+  reg { name = "Data"; probe = false; field { hw = rw; desc = "Write to send a byte. Read to take a received byte."; } DATA[7:0]; } SPDR @0x08;
+  reg { name = "Extension"; field { desc = "Clock divider, high part. SPI clock = 25 MHz divided by, for {SPRE, SPR} = 0 to 11: 2, 4, 16, 32, 8, 64, 128, 256, 512, 1024, 2048, 4096."; } SPRE[1:0] = 0; } SPER @0x0C;
+  reg { name = "Chip select"; field { desc = "1 selects the flash"; } SS[0:0] = 0; } SPSS @0x10;
+};
+
+addrmap wdt {
+  name = "Watchdog";
+  desc = "Xilinx AXI Timebase Watchdog layout. It runs while either enable is 1. The first expiry sets WDS and the second resets the CPU subsystem, so the timeout is 2^(WIDTH + 1) clocks.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Control and status 0";
+    field { sw = r; hw = w; desc = "Copy of TWCSR1.EWDT2"; } EWDT2[0:0] = 0;
+    field { desc = "First enable: 1 runs the watchdog"; } EWDT1[1:1] = 0;
+    field { hw = rw; onwrite = woclr; desc = "1: expired once. Writing 1 clears it and restarts the count."; } WDS[2:2] = 0;
+    field { hw = rw; onwrite = woclr; desc = "1: the watchdog caused the last reset. Only power-on also clears it."; } WRS[3:3] = 0;
+  } TWCSR0 @0x0;
+  reg { name = "Control and status 1"; field { desc = "Second enable: 1 runs the watchdog"; } EWDT2[0:0] = 0; } TWCSR1 @0x4;
+  reg { name = "Timer"; field { sw = r; hw = w; desc = "Current count; 0 while stopped"; } COUNT[31:0] = 0; } TBR @0x8;
+  reg { name = "Width"; field { desc = "The count expires after 2^WIDTH clocks"; } WIDTH[4:0] = 31; } MWR @0xC;
+};
+
+addrmap eth {
+  name = "Ethernet MAC";
+  desc = "10/100, full duplex, with two receive buffers and one transmit buffer. Change MACLO, MACHI or PROMISC only while RXEN is 0, and allow a frame time for a frame in progress to end.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Control";
+    field { desc = "1 receives frames"; } RXEN[0:0] = 0;
+    field { desc = "1 accepts every destination address"; } PROMISC[1:1] = 0;
+    field { desc = "1 enables the interrupt while a received frame is waiting"; } RXIE[2:2] = 0;
+    field { desc = "1 enables the interrupt while the transmitter is idle"; } TXIE[3:3] = 0;
+  } CTRL @0x00;
+  reg { name = "Status";
+    field { sw = r; hw = w; desc = "Level of the PHY's LED 0 pin: 0 while the link is up, but it blinks with traffic. Read the link from the PHY over MDIO instead."; } LEDN[0:0];
+    field { sw = r; hw = w; desc = "1: the PHY is out of reset"; } PHYREADY[1:1];
+    field { sw = r; hw = w; desc = "1: a received frame is waiting"; } RXVALID[2:2] = 0;
+    field { sw = r; hw = w; desc = "1: a frame is being sent"; } TXBUSY[3:3] = 0;
+    field { sw = r; hw = w; desc = "Which receive buffer holds the waiting frame"; } RXINDEX[4:4] = 0;
+    field { sw = r; hw = w; desc = "1: the PHY requests attention"; } PHYINT[5:5];
+  } STATUS @0x04;
+  reg { name = "Received length"; field { sw = r; hw = w; desc = "Bytes in the waiting frame, without its check sequence"; } LENGTH[10:0] = 0; } RXLEN @0x08;
+  reg { name = "Free receive buffer"; field { sw = w; desc = "Writing anything frees the waiting frame's buffer. No effect if there is none."; } ANY[31:0]; } RXFREE @0x0C;
+  reg { name = "Transmit length"; probe = false; field { desc = "Writing sends that many bytes, 14 to 1514. Ignored while TXBUSY is 1."; } LENGTH[10:0] = 0; } TXLEN @0x10;
+  reg { name = "Address, last four bytes"; field { desc = "The first of the four is in bits 31:24"; } BYTES[31:0] = 0; } MACLO @0x14;
+  reg { name = "Address, first two bytes"; field { desc = "The first is in bits 15:8"; } BYTES[15:0] = 0; } MACHI @0x18;
+  reg { name = "PHY management pins";
+    field { desc = "Level of MDC"; } MDC[0:0] = 0;
+    field { desc = "Level to drive on MDIO"; } OUT[1:1] = 0;
+    field { desc = "1 drives MDIO, 0 releases it"; } OE[2:2] = 0;
+    field { sw = r; hw = w; desc = "Level on the MDIO pin"; } IN[3:3];
+  } MDIO @0x1C;
+  reg { name = "Damaged frames"; field { sw = r; hw = w; desc = "Counts frames with a wrong checksum, a wrong size or an error signal. Wraps."; } COUNT[15:0] = 0; } RXBAD @0x20;
+  reg { name = "Lost frames"; field { sw = r; hw = w; desc = "Counts good frames lost because both buffers were full. Wraps."; } COUNT[15:0] = 0; } RXDROP @0x24;
+};
+
+addrmap dma {
+  name = "Copy engine";
+  desc = "Copies or fills rectangles in the SDRAM, and moves frames between the SDRAM and the Ethernet buffers. The registers ignore writes while BUSY is 1, except for STATUS.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Source"; field { sw = w; desc = "Address of the first byte, in the SDRAM or the Ethernet receive buffers"; } ADDR[31:0]; } SRC @0x00;
+  reg { name = "Destination"; field { sw = w; desc = "Address of the first byte, in the SDRAM or the Ethernet transmit buffer"; } ADDR[31:0]; } DST @0x04;
+  reg { name = "Size";
+    field { sw = w; desc = "Bytes in each row"; } WIDTH[15:0];
+    field { sw = w; desc = "Number of rows, which each run uses up. 1 for a simple copy."; } ROWS[31:16];
+  } SIZE @0x08;
+  reg { name = "Stride";
+    field { sw = w; desc = "Bytes from one source row to the next, signed"; } SRC[15:0];
+    field { sw = w; desc = "The same for the destination"; } DST[31:16];
+  } STRIDE @0x0C;
+  reg { name = "Fill pattern"; field { sw = w; desc = "Goes to word addresses, whatever the first address is"; } WORD[31:0]; } FILL @0x10;
+  reg { name = "Control";
+    field { sw = w; singlepulse; desc = "1 starts a copy"; } COPY[0:0] = 0;
+    field { sw = w; desc = "1 starts a fill"; } FILL[1:1] = 0;
+    field { sw = w; desc = "1 enables the interrupt when DONE is 1"; } IE[2:2] = 0;
+    field { sw = w; singlepulse; desc = "1 clears SUM first"; } CLEAR[3:3] = 0;
+  } CTRL @0x14;
+  reg { name = "Status"; probe = false;
+    field { sw = r; hw = w; desc = "1: at work"; } BUSY[0:0] = 0;
+    field { sw = rw; hw = w; onwrite = wclr; desc = "1: finished, and the CPU sees the new data. Writing anything to this register clears it."; } DONE[1:1] = 0;
+  } STATUS @0x18;
+  reg { name = "Sum"; field { sw = r; hw = w; desc = "Sum of the little-endian 16-bit words that went from or to an Ethernet buffer, for checksums. Bytes outside the copy count as 0."; } TOTAL[31:0] = 0; } SUM @0x1C;
+};
+
+addrmap disp {
+  name = "Display";
+  desc = "Shows a picture of 640x480 bytes from the SDRAM, row by row without gaps. A palette turns each byte into a colour. EN and BASE take effect at the end of a frame. Without EN, the monitor shows the test picture.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Control";
+    field { desc = "1 shows the picture"; } EN[0:0] = 0;
+    field { desc = "1 enables the interrupt when ENDED is 1"; } IE[1:1] = 0;
+  } CTRL @0x000;
+  reg { name = "Picture"; field { desc = "Address of the picture, bits 24:7. It must be a multiple of 128."; } BASE[24:7] = 0; } BASE @0x004;
+  reg { name = "Status"; probe = false;
+    field { hw = w; onwrite = woclr; desc = "1: a frame has ended. What was in EN and BASE before that is now in use."; } ENDED[0:0] = 0;
+    field { hw = w; onwrite = woclr; desc = "1: the memory was too slow, and the rest of a frame was wrong"; } LATE[1:1] = 0;
+    field { sw = r; hw = w; desc = "Counts frames, whether or not EN is 1"; } FRAMES[31:16] = 0;
+  } STATUS @0x008;
+  reg { name = "Mode"; desc = "0 is a picture of 640x480 bytes without gaps. With any other mode, a line starts every 1024 bytes, and has at most 640 bytes. Takes effect at the end of a frame.";
+    field { desc = "Enlarges the picture: 0 not at all, 1 twice, 2 four times"; } SCALE[1:0] = 0;
+    field { desc = "1: pixels of 16 bits, 0x0RGB, that do not use the palette"; } RGB[2:2] = 0;
+    field { desc = "1: shows the picture of the emulated machine, and not BASE"; } FOLLOW[3:3] = 0;
+    field { desc = "Black lines at the top, and as many at the bottom. The rest must be a multiple of the enlargement."; } BORDER[15:8] = 0;
+  } MODE @0x00C;
+};
+
+addrmap audio {
+  name = "Sound";
+  desc = "Plays 48,828 samples a second (25 MHz / 512) through the WM8750 codec, with a buffer of 512. A filter removes what does not change. Without PLAY, the buffer is empty and the codec gets silence.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Control";
+    field { desc = "1 plays"; } PLAY[0:0] = 0;
+    field { desc = "1: the samples come from the emulated machine, and not from DATA. A change empties the buffer."; } MACHINE[1:1] = 0;
+    field { desc = "1 enables the interrupt while there is room for 256 samples. Only for samples from DATA."; } IE[2:2] = 0;
+  } CTRL @0x000;
+  reg { name = "Status"; probe = false;
+    field { sw = r; hw = w; desc = "Samples in the buffer"; } LEVEL[9:0] = 0;
+    field { hw = w; onwrite = woclr; desc = "1: the buffer ran empty"; } EMPTY[16:16] = 0;
+  } STATUS @0x004;
+  reg { name = "Data"; desc = "A sample to play. It is lost if the buffer is full."; probe = false;
+    field { sw = w; desc = "Left, signed"; } LEFT[15:0] = 0;
+    field { sw = w; desc = "Right, signed"; } RIGHT[31:16] = 0;
+  } DATA @0x008;
+  reg { name = "Codec control lines"; desc = "I2C, driven by software. The codec's address is 0x1A."; probe = false;
+    field { desc = "0 pulls SCL low, 1 lets it go"; } SCL[0:0] = 1;
+    field { desc = "The same for SDA"; } SDA[1:1] = 1;
+    field { sw = r; hw = w; desc = "SCL as it is"; } SCL_IN[8:8];
+    field { sw = r; hw = w; desc = "SDA as it is"; } SDA_IN[9:9];
+  } I2C @0x00C;
+};
+
+addrmap usb {
+  name = "USB";
+  desc = "Reaches the ISP1760 USB host controller, through its bus of 16 bits, and the control lines of the hub behind it.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Control";
+    field { desc = "1 enables the interrupt"; } IE[0:0] = 0;
+    field { sw = r; hw = w; desc = "1: the chip is out of reset. Before that, DATA does nothing."; } READY[8:8];
+    field { sw = r; hw = w; desc = "1: the chip asks for an interrupt"; } IRQ[9:9];
+  } CTRL @0x000;
+  reg { name = "Address"; desc = "Where DATA is, in the chip. Each access to DATA adds 4.";
+    field { desc = "Address, in units of 4 bytes"; } ADDR[17:2] = 0;
+  } ADDR @0x004;
+  reg { name = "Data"; desc = "A register, or 4 bytes of the chip's memory. Reads take about 25 clocks."; probe = false;
+    field { hw = rw; } DATA[31:0];
+  } DATA @0x008;
+  reg { name = "Hub control lines"; desc = "SMBus, driven by software. The hub's address is 0x2C."; probe = false;
+    field { desc = "0 pulls SCL low, 1 lets it go"; } SCL[0:0] = 1;
+    field { desc = "The same for SDA"; } SDA[1:1] = 1;
+    field { sw = r; hw = w; desc = "SCL as it is"; } SCL_IN[8:8];
+    field { sw = r; hw = w; desc = "SDA as it is"; } SDA_IN[9:9];
+  } I2C @0x00C;
+};
+
+addrmap machine {
+  name = "Emulated machine";
+  desc = "Only in designs with a machine; see machines.md. Without one, everything reads as 0. The machine stops without RUN or with HOLD. It then writes its data to the SDRAM, and STOPPED becomes 1. Without RUN it also goes back to its reset.";
+  default regwidth = 32;
+  default sw = rw;
+  default hw = r;
+
+  reg { name = "Control"; probe = false;
+    field { desc = "1 lets the machine run"; } RUN[0:0] = 0;
+    field { desc = "1 stops it between two cycles of its CPU"; } HOLD[1:1] = 0;
+    field { desc = "1: as fast as the memory allows"; } FAST[2:2] = 0;
+  } CTRL @0x000;
+  reg { name = "Memory"; field { desc = "Address of the machine's memory, bits 24:21. It must be a multiple of 2 MB."; } BASE[24:21] = 0; } MEMORY @0x004;
+  reg { name = "Picture buffers"; field { desc = "Address of three buffers of 256 KB, bits 24:20. It must be a multiple of 1 MB."; } BASE[24:20] = 0; } PICTURE @0x008;
+  reg { name = "Input"; field { desc = "What the player holds down. Its meaning depends on the machine; see machines.md."; } KEYS[15:0] = 0; } INPUT @0x00C;
+  reg { name = "Cartridge"; field { desc = "Lynx: 3:0 and 7:4 are the address bits of a page in banks 0 and 1, 8 to 11, or 0 for no bank. C64: 2:0 kind, 0 none, 1 plain, 2 Ocean, 3 Fun Play, 4 Magic Desk, 5 EasyFlash; 3 and 4 its lines EXROM and GAME; 14:8 number of banks - 1. NES: 3:0 board, 5:4 tables of tiles, 0 one below the other, 1 side by side, 2 four, 6 pattern RAM, 9:7 and 13:10 size of the program and of the patterns, as powers of 2 in 8 KB and in 1 KB. Master System: 1:0 model, 0 with 60 Hz, 1 with 50 Hz, 2 Game Gear, 3 SG-1000; 3:2 banks, 0 Sega, 1 Codemasters, 2 none, 4 then RAM from 0x8000, 10:5 number of 16 KB banks - 1. ZX Spectrum: 0 a 128K, 1 start with the program at 0x108000."; } CART[15:0] = 0; } CART @0x010;
+  reg { name = "Status"; probe = false;
+    field { sw = r; hw = w; desc = "1: the machine stands still, and all its data is in the SDRAM"; } STOPPED[0:0];
+    field { hw = w; onwrite = woclr; desc = "1: the memory was so slow that the machine lost time"; } LATE[1:1] = 0;
+    field { sw = r; hw = w; desc = "0 none, 1 Atari Lynx, 2 Commodore 64, 3 NES, 4 Sega Master System, 5 ZX Spectrum"; } KIND[15:8] = 1;
+    field { sw = r; hw = w; desc = "Counts the machine's pictures"; } PICTURES[31:16] = 0;
+  } STATUS @0x014;
+  reg { name = "Time"; field { sw = r; hw = w; desc = "Clocks of the original since the start. Lynx: 16 MHz. C64: 985,248 Hz. NES: 1,789,773 Hz. Master System: 3,579,545 Hz, or 3,546,893 Hz with 50 Hz. ZX Spectrum: 3,500,000 Hz, or 3,546,900 Hz for a 128K."; } TICKS[31:0] = 0; } TIME @0x018;
+  reg { name = "Access"; probe = false; desc = "Reads or writes one address as the machine's CPU would. Only with RUN and HOLD, and while BUSY is 0.";
+    field { desc = "Address"; } ADDR[15:0] = 0;
+    field { desc = "To write, or what was read"; } DATA[23:16] = 0;
+    field { sw = w; desc = "1 writes, 0 reads"; } WE[24:24] = 0;
+    field { sw = r; hw = w; desc = "1: not done yet"; } BUSY[31:31] = 0;
+  } ACCESS @0x01C;
+  reg { name = "Keyboard, first half"; field { desc = "1 for a key that is down. C64: 8 bits for each column of its keyboard, from column 0. ZX Spectrum: 8 bits for each half of a row, of which 5 count."; } KEYS[31:0] = 0; } KEYS0 @0x020;
+  reg { name = "Keyboard, second half"; field { desc = "Columns 4 to 7"; } KEYS[31:0] = 0; } KEYS1 @0x024;
+};
+
+addrmap pano_soc {
+  name = "CPU subsystem";
+  uart  uart  @0x40000000;
+  timer timer @0x40001000;
+  gpio  gpio  @0x40002000;
+  spi   spi   @0x40003000;
+  wdt   wdt   @0x40004000;
+  eth   eth   @0x40005000;
+  dma   dma   @0x40008000;
+  disp  disp  @0x40009000;
+  machine machine @0x4000A000;
+  audio audio @0x4000B000;
+  usb usb @0x4000C000;
+
+  external mem { name = "Ethernet receive buffers"; desc = "Read only. Buffer 0 is at 0x000 and buffer 1 at 0x800. A frame starts at byte 2 of its buffer."; mementries = 1024; memwidth = 32; sw = r; } eth_rxbuf @0x40006000;
+  external mem { name = "Ethernet transmit buffer"; desc = "Write only, in whole words. A frame starts at byte 2."; mementries = 512; memwidth = 32; sw = w; } eth_txbuf @0x40007000;
+  external mem { name = "Display palette"; desc = "Write only, in whole words of 0x00RRGGBB. One colour for each value of a pixel."; mementries = 256; memwidth = 32; sw = w; } disp_palette @0x40009400;
+};

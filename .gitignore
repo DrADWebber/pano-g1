@@ -1,0 +1,9 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+/build/
+/scripts/local_env.sh
+/backups/
+__pycache__/
+*.pyc
+results.xml

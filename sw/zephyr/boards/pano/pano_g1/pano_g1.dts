@@ -1,0 +1,65 @@
+// Copyright (c) 2026 A D Webber
+// SPDX-License-Identifier: Apache-2.0
+
+/dts-v1/;
+
+#include <riscv/pano_g1_soc.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	model = "Pano Logic G1";
+	compatible = "pano,g1";
+
+	chosen {
+		zephyr,sram = &sdram0;
+		zephyr,console = &uart0;
+		zephyr,shell-uart = &uart0;
+		zephyr,display = &display0;
+	};
+
+	aliases {
+		led0 = &led_green;
+		led1 = &led_red;
+		led2 = &led_blue;
+		sw0 = &button;
+		watchdog0 = &wdt0;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led_red: led_0 {
+			gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;
+			label = "Red";
+		};
+
+		led_green: led_1 {
+			gpios = <&gpio0 1 GPIO_ACTIVE_HIGH>;
+			label = "Green";
+		};
+
+		led_blue: led_2 {
+			gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+			label = "Blue";
+		};
+	};
+
+	gpio_keys {
+		compatible = "gpio-keys";
+
+		button: button_0 {
+			gpios = <&gpio1 0 GPIO_ACTIVE_HIGH>;
+			label = "Pano button";
+			zephyr,code = <INPUT_KEY_0>;
+		};
+	};
+};
+
+&display0 {
+	status = "okay";
+};
+
+&uart0 {
+	current-speed = <115200>;
+	status = "okay";
+};

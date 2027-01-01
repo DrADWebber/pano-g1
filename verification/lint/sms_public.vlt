@@ -1,0 +1,18 @@
+// Copyright (c) 2026 A D Webber
+// SPDX-License-Identifier: Apache-2.0
+//
+// What verification/machine/sms_main.cpp looks at inside the Master System. Making everything public would make the
+// simulation several times slower.
+
+`verilator_config
+public_flat_rd -module "cpu_z80" -var "state_q"
+public_flat_rd -module "cpu_z80" -var "pc_q"
+public_flat_rd -module "cpu_z80" -var "a_q"
+public_flat_rd -module "cpu_z80" -var "f_q"
+public_flat_rd -module "cpu_z80" -var "exx_q"
+public_flat_rd -module "cpu_z80" -var "regs"
+public_flat_rd -module "sms_core" -var "irq"
+public_flat_rd -module "sms_core" -var "line_q"
+public_flat_rd -module "sms_core" -var "pix_*"
+public_flat_rd -module "sms_psg" -var "state_q"
+public_flat_rw -module "sdram_model" -var "mem"

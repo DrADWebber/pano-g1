@@ -1,0 +1,12 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+description: Copy engine of the Pano G1, for the SDRAM and the Ethernet buffers
+
+compatible: "pano,g1-dma"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true

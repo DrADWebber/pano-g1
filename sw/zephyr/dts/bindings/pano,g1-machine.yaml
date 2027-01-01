@@ -1,0 +1,24 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+description: The emulated machine beside the CPU (rtl/machine/apb_machine.sv)
+
+compatible: "pano,g1-machine"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  memory-address:
+    type: int
+    required: true
+    description: |
+      2 MB of the SDRAM for the machine, at a multiple of 2 MB. Zephyr must not use them, so make the size of
+      sdram0 smaller.
+
+  picture-address:
+    type: int
+    required: true
+    description: 1 MB of the SDRAM for its pictures, at a multiple of 1 MB

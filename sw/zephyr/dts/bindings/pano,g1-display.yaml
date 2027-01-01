@@ -1,0 +1,14 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+description: Display output of the Pano G1, one byte per pixel with a palette
+
+compatible: "pano,g1-display"
+
+include: display-controller.yaml
+
+properties:
+  reg:
+    required: true
+  interrupts:
+    required: true

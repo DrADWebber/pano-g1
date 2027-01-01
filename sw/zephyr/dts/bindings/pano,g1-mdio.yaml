@@ -1,0 +1,12 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+description: MDIO pins of the Pano G1's Ethernet MAC, driven by software
+
+compatible: "pano,g1-mdio"
+
+include: mdio-controller.yaml
+
+properties:
+  reg:
+    required: true

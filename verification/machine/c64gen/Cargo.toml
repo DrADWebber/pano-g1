@@ -1,0 +1,16 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+#
+# Writes the recordings in ../traces. It needs the emulator fruitjam-emu next to this project:
+#   cargo run --release -- <seed> 60000 c64-<seed>.bin
+#   cargo run --release -- game <folder with ROMs> <program .prg or cartridge .crt> <seconds> <output>
+
+[package]
+name = "c64gen"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+emu-core = { path = "../../../../fruitjam-emu/crates/emu-core" }
+
+[workspace]

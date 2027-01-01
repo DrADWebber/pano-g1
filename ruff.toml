@@ -1,0 +1,15 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+line-length = 120
+target-version = "py312"
+extend-exclude = ["rtl/vendor", "docs"]
+
+[lint]
+# pycodestyle, pyflakes, likely bugs, old syntax, import order, subprocess without "check"
+select = ["E", "F", "W", "B", "UP", "I", "PLW1510"]
+ignore = [
+  "B023",   # functions in loops that use the loop variable: all of ours finish within the iteration
+  "F403",   # the tests share their register names with "import *"
+  "F405",
+]

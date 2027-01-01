@@ -1,0 +1,18 @@
+// Copyright (c) 2026 A D Webber
+// SPDX-License-Identifier: Apache-2.0
+//
+// What verification/machine/zx_main.cpp looks at inside the ZX Spectrum. Making everything public would make the
+// simulation several times slower.
+
+`verilator_config
+public_flat_rd -module "cpu_z80" -var "state_q"
+public_flat_rd -module "cpu_z80" -var "pc_q"
+public_flat_rd -module "cpu_z80" -var "a_q"
+public_flat_rd -module "cpu_z80" -var "f_q"
+public_flat_rd -module "cpu_z80" -var "exx_q"
+public_flat_rd -module "cpu_z80" -var "regs"
+public_flat_rd -module "zx_core" -var "irq"
+public_flat_rd -module "zx_ula" -var "row_q"
+public_flat_rd -module "zx_core" -var "pix_*"
+public_flat_rd -module "zx_ay" -var "state_q"
+public_flat_rw -module "sdram_model" -var "mem"

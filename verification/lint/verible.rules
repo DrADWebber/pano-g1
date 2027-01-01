@@ -1,0 +1,7 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+#
+# lowRISC style: 100-column lines, and constants named UpperCamelCase or ALL_CAPS.
+line-length=length:100
+parameter-name-style=localparam_style:CamelCase|ALL_CAPS;parameter_style:CamelCase|ALL_CAPS
++explicit-parameter-storage-type=exempt_type:string

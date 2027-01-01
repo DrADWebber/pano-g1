@@ -1,0 +1,11 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_PANO_G1_SOC
+	bool
+	help
+	  FPGA system for the Pano Logic G1: a Hazard3 RISC-V core with RAM, a 16550 UART, a RISC-V
+	  machine timer and GPIO.
+
+config SOC
+	default "pano_g1_soc" if SOC_PANO_G1_SOC

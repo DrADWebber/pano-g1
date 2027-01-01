@@ -1,0 +1,12 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+description: Sound output of the Pano G1, with its WM8750 codec (rtl/soc/apb_audio.sv)
+
+compatible: "pano,g1-audio"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true

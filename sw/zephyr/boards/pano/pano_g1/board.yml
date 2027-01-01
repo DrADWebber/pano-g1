@@ -1,0 +1,9 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+board:
+  name: pano_g1
+  full_name: Pano Logic G1
+  vendor: others
+  socs:
+    - name: pano_g1_soc

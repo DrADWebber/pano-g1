@@ -1,0 +1,25 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+#
+# Simulation and verification
+cocotb==2.1.0
+pyuvm==5.0.0
+verilator==5.54.0
+systemrdl-compiler==1.33.0
+
+# FPGA size estimates and formal proofs
+yowasp-yosys==0.72.0.0.post1310
+z3-solver==5.5.0.0
+
+# Static checks
+pyslang==12.3.0
+ruff==0.17.8
+shellcheck-py==0.12.0.1
+
+# Zephyr build scripts
+jsonschema==4.26.0
+packaging
+pyelftools==0.33
+pykwalify==1.8.0
+PyYAML
+west==1.5.0

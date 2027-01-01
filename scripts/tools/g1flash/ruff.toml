@@ -1,0 +1,6 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# g1flash also runs on machines without the rest of the tools, so it supports older versions of Python.
+extend = "../../../ruff.toml"
+target-version = "py38"

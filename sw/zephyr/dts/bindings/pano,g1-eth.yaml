@@ -1,0 +1,24 @@
+# Copyright (c) 2026 A D Webber
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Ethernet MAC of the Pano G1, 10/100 and full duplex only. The network loader leaves the address from
+  the flash in the MAC, and the driver uses that one.
+
+compatible: "pano,g1-eth"
+
+include: ethernet-controller.yaml
+
+properties:
+  reg:
+    required: true
+  reg-names:
+    required: true
+  interrupts:
+    required: true
+  phy-handle:
+    required: true
+  copy-engine:
+    type: phandle
+    required: true
+    description: The engine that moves frames. Others may use it too, through pano/dma.h.

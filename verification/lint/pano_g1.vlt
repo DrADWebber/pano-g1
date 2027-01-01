@@ -1,0 +1,23 @@
+// Copyright (c) 2026 A D Webber
+// SPDX-License-Identifier: Apache-2.0
+
+`verilator_config
+
+// Hazard3 is vendored and unmodified, so its style is not checked here.
+lint_off -file "*/vendor/hazard3/*"
+
+// Empty models of the Xilinx cells: only their connections are checked.
+lint_off -file "*xilinx_cells.sv"
+
+// Unused outputs are listed with empty connections, as the style guide asks.
+lint_off -rule PINCONNECTEMPTY
+
+// Package constants that are not used yet.
+lint_off -rule UNUSEDPARAM -file "*_pkg.sv"
+
+// The SDRAM pins find the clock phase without a reset, and settle from any start.
+lint_off -rule PROCASSINIT -file "*/periph/sdram_phy.sv"
+
+// These simulation models have no reset, so they use initial values.
+lint_off -rule PROCASSINIT -file "*/prim_generic/prim_clk_gen.sv"
+lint_off -rule PROCASSINIT -file "*/prim_generic/prim_flop_pad.sv"
